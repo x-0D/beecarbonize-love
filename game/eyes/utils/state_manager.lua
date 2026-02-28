@@ -1,4 +1,12 @@
 ---@class StateManager Handles centralized state management for the eyes module
+---@field eyes table The main eyes module
+---@field isOnline boolean Whether the player is currently online
+---@field mousePosition table {x=number, y=number} Current mouse position
+---@field touching boolean Whether any eye is currently being touched
+---@field shake table {x=number, y=number} Current shake offset
+---@field motion table Motion state manager
+---@field interaction table Interaction state manager
+---@field effects table Effects state manager
 local StateManager = {}
 StateManager.__index = StateManager
 

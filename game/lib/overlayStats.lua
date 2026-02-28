@@ -3,6 +3,7 @@
 ---@field isActive boolean Whether the overlay is currently visible
 ---@field sampleSize number Maximum number of samples to keep for metrics
 ---@field vsyncEnabled boolean Current VSync state
+
 local name, version, vendor, device = love.graphics.getRendererInfo()
 local overlayStats = {
   isActive = false,
@@ -71,28 +72,6 @@ local function getAverages()
   return averages
 end
 
----Checks and processes controller input for toggling the overlay
----Called from update() function
-local function handleController()
-  -- Controller input with cooldown
-  local currentTime = love.timer.getTime()
-  if currentTime - overlayStats.lastControllerCheck < overlayStats.CONTROLLER_COOLDOWN then
-    return
-  end
-
-  local joysticks = love.joystick.getJoysticks()
-  for _, joystick in ipairs(joysticks) do
-    if joystick:isGamepadDown("back") then
-      if joystick:isGamepadDown("a") then
-        toggleOverlay()
-        overlayStats.lastControllerCheck = currentTime
-      elseif joystick:isGamepadDown("b") then
-        toggleVSync()
-        overlayStats.lastControllerCheck = currentTime
-      end
-    end
-  end
-end
 
 ---Toggles the visibility of the overlay
 ---Resets all metrics on activation
@@ -115,6 +94,29 @@ local function toggleVSync()
   overlayStats.vsyncEnabled = not overlayStats.vsyncEnabled
   love.window.setVSync(overlayStats.vsyncEnabled and 1 or 0)
   print(string.format("VSync %s", overlayStats.vsyncEnabled and "enabled" or "disabled"))
+end
+
+---Checks and processes controller input for toggling the overlay
+---Called from update() function
+local function handleController()
+  -- Controller input with cooldown
+  local currentTime = love.timer.getTime()
+  if currentTime - overlayStats.lastControllerCheck < overlayStats.CONTROLLER_COOLDOWN then
+    return
+  end
+
+  local joysticks = love.joystick.getJoysticks()
+  for _, joystick in ipairs(joysticks) do
+    if joystick:isGamepadDown("back") then
+      if joystick:isGamepadDown("a") then
+        toggleOverlay()
+        overlayStats.lastControllerCheck = currentTime
+      elseif joystick:isGamepadDown("b") then
+        toggleVSync()
+        overlayStats.lastControllerCheck = currentTime
+      end
+    end
+  end
 end
 
 ---Checks if the given touch position is in the top-right corner activation area
@@ -324,7 +326,7 @@ function overlayStats.update(dt)
 
   -- Get draw call stats before any drawing occurs
   local stats = love.graphics.getStats()
-  overlayStats.metrics.canvases[overlayStats.currentSample] = stats.canvasses
+  overlayStats.metrics.canvases[overlayStats.currentSample] = stats.canvases
   overlayStats.metrics.canvasSwitches[overlayStats.currentSample] = stats.canvasswitches
   overlayStats.metrics.drawCalls[overlayStats.currentSample] = stats.drawcalls
   overlayStats.metrics.drawCallsBatched[overlayStats.currentSample] = stats.drawcallsbatched

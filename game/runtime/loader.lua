@@ -3,12 +3,15 @@
 local M = {}
 
 ---Gets system architecture information
----@return table systemInfo Table containing OS and architecture details
----@return string systemInfo.os Operating system name in lowercase
----@return string systemInfo.arch Architecture name
----@return boolean systemInfo.is64bit Whether the system is 64-bit
----@return boolean systemInfo.isArm Whether the system uses ARM architecture
----@return boolean systemInfo.isX86 Whether the system uses x86 architecture
+---@class SystemInfo Table containing OS and architecture details
+---@field os string Operating system name in lowercase
+---@field arch string Architecture name
+---@field is64bit boolean Whether the system is 64-bit
+---@field isArm boolean Whether the system uses ARM architecture
+---@field isX86 boolean Whether the system uses x86 architecture
+
+---Gets system architecture information
+---@return SystemInfo systemInfo Table containing OS and architecture details
 local function getSystemInfo()
   local os = love.system.getOS():lower():gsub("%s+", "")
   local ffi = require("ffi")
@@ -73,6 +76,7 @@ function M.loadNativeLibrary(libraryName)
   end
 
   -- Copy the library from game assets to the save directory
+  ---@type any
   local libraryData = love.filesystem.read(assetFile)
   if love.filesystem.write(libraryFile, libraryData) then
     print("Copied: " .. assetFile .. " -> " .. saveFile)

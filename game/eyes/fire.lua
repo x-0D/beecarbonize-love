@@ -1,6 +1,15 @@
 local overlayStats = require("lib.overlayStats")
 
 ---@class Fire A class for fire effects and particle systems
+---@field fireSystem love.ParticleSystem Outer erratic flames
+---@field coreSystem love.ParticleSystem Stable inner core
+---@field sparkSystem love.ParticleSystem Occasional bright sparks
+---@field smokeSystem love.ParticleSystem Smoke effect
+---@field sparkTimer number Timer for spark emission control
+---@field sparkInterval number Interval between spark emissions
+---@field colors table A table of fire-related colors
+---@field registerWithStats fun(self: Fire, stats: overlayStats) Register the fire instance with the overlayStats module
+
 local Fire = {}
 Fire.__index = Fire
 
@@ -271,8 +280,6 @@ function Fire:createParticleSystem(type, image)
   local fullConfig = {
     -- Apply base defaults
     direction = Fire.BASE_PARTICLE_CONFIG.direction,
-    sizeVariation = Fire.BASE_PARTICLE_CONFIG.sizeVariation,
-    autostart = Fire.BASE_PARTICLE_CONFIG.autostart,
 
     -- Then apply type-specific config
     lifetime = config.lifetime,
@@ -427,6 +434,7 @@ local fire = setmetatable({
 })
 
 -- Special case for load since it performs registration
+---@diagnostic disable-next-line: undefined-field
 fire.load = function() globalInstance:registerWithStats(overlayStats) end
 
 return fire

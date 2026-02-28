@@ -1,3 +1,4 @@
+---@diagnostic disable: duplicate-set-field
 https = nil
 local overlayStats = require("lib.overlayStats")
 local runtimeLoader = require("runtime.loader")

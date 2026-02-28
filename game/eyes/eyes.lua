@@ -1,4 +1,5 @@
 ---@class Eyes Module for drawing and managing interactive eyes
+
 local background = require("eyes.background")
 local audio = require("eyes.audio")
 local fire = require("eyes.fire")
@@ -9,6 +10,7 @@ local StateManager = require("eyes.utils.state_manager")
 local ResourceManager = require("eyes.utils.resource_manager")
 
 ---@class Eye Represents a single eye with all its properties
+---@field id string Eye identifier (e.g. "left", "right")
 ---@field x number X-coordinate of the eye
 ---@field y number Y-coordinate of the eye
 ---@field size number Size of the eye
@@ -16,6 +18,8 @@ local ResourceManager = require("eyes.utils.resource_manager")
 ---@field floatOffset table {x=number, y=number} Current floating offsets
 ---@field velocity table {x=number, y=number} Current attraction velocity
 ---@field attractOffset table {x=number, y=number} Current attraction offset
+---@field phaseX number Phase for X floating effect
+---@field phaseY number Phase for Y floating effect
 ---@field reflection table {intensity=number, x=number, y=number} Reflection properties
 ---@field pupilDilation number Current pupil dilation value (0-1)
 ---@field isTouching boolean Whether the eye is currently being touched
@@ -503,6 +507,9 @@ local function drawReflection(pupilX, pupilY, eyeSize, reflectionIntensity, fade
   local mainGlintColor = colorUtils.getColor("reflections", "main")
   local coreGlintColor = colorUtils.getColor("reflections", "core")
 
+  -- check nil before rendering
+  if not mainGlintColor or not coreGlintColor then return end
+
   -- Draw the main glint with anti-aliasing
   love.graphics.setColor(
     mainGlintColor[1], mainGlintColor[2], mainGlintColor[3],
@@ -534,19 +541,24 @@ local function drawEye(eye, isOnline)
   local dilationFactor = eye.pupilDilation
 
   -- Get base colors from color utility
-  local whiteColor = colorUtils.getMainColor("white")
-  local shadedWhiteColor = colorUtils.getMainColor("shadedWhite")
-  local lightPinkColor = colorUtils.getMainColor("lightPink")
-  local baseIrisColor
+  ---@type table
+  local whiteColor = colorUtils.getMainColor("white") or {}
+  ---@type table
+  local shadedWhiteColor = colorUtils.getMainColor("shadedWhite") or {}
+  ---@type table
+  local lightPinkColor = colorUtils.getMainColor("lightPink") or {}
+  ---@type table
+  local baseIrisColor = colorUtils.getColor("eyes", "normal.iris") or {}
 
   -- Select iris color based on online status
   if isOnline then
-    baseIrisColor = colorUtils.getColor("eyes", "online.iris")
+    baseIrisColor = colorUtils.getColor("eyes", "online.iris") or {}
   else
-    baseIrisColor = colorUtils.getColor("eyes", "normal.iris")
+    baseIrisColor = colorUtils.getColor("eyes", "normal.iris") or {}
   end
 
-  local touchedIrisColor = colorUtils.getColor("eyes", "touched.iris")
+  ---@type table
+  local touchedIrisColor = colorUtils.getColor("eyes", "touched.iris") or {}
 
   -- Interpolate between white and pink based on fade value
   local eyeColor = colorUtils.lerp(whiteColor, lightPinkColor, fadeValue)
@@ -652,8 +664,8 @@ function eyes.calculateEyeEffects(mousePosition, leftEye, rightEye, reflectionCo
   local distanceToRight = eyes.calculateDistanceToEye(mousePosition.x, mousePosition.y, rightEyeX, rightEyeY)
 
   -- Calculate reflection intensities
-  local leftReflection = eyes.calculateIntensityFromDistance(distanceToLeft, reflectionConfig, 0.2)
-  local rightReflection = eyes.calculateIntensityFromDistance(distanceToRight, reflectionConfig, 0.2)
+  local leftReflection = eyes.calculateIntensityFromDistance(distanceToLeft, reflectionConfig, 0.2, false)
+  local rightReflection = eyes.calculateIntensityFromDistance(distanceToRight, reflectionConfig, 0.2, false)
 
   -- Calculate dilation factors (invert the distance relationship)
   local leftDilation = eyes.calculateIntensityFromDistance(distanceToLeft, dilationConfig, 0, true)
